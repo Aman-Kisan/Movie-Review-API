@@ -182,3 +182,45 @@ class CommentListView(APIView):
         return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
 
+class CommentUpdateDeleteView(APIView):
+    
+    permission_classes = [IsAuthenticated]
+
+    def delete(self,request,id):
+
+        comment = get_object_or_404(Comments,pk=id)
+
+        def asUser(request):
+            if comment.user == request.user:
+                comment.delete()
+                return Response({"details":f"Comment has been revomed by {comment.user.username}"},   
+                                status=status.HTTP_204_NO_CONTENT)
+            else:
+                return Response({"details":"You do not have permission to perform this action."},
+                                status=status.HTTP_403_FORBIDDEN)
+       
+        def asAdmin(request):
+            comment.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        if request.user.is_staff == True:
+            return asAdmin(request)
+        else:
+            return asUser(request)
+
+    def put(self,request,id):
+
+        if request.user.is_staff:
+            return Response("Admin has no rights to alter the comments of users",
+                            status=status.HTTP_403_FORBIDDEN)
+
+        comment = get_object_or_404(Comments,pk=id)
+        serializer = CommentSerializer(comment,data=request.data)
+        if serializer.is_valid():
+            if comment.user == request.user:
+                serializer.save()
+                return Response({"details":f"Comment has been updated by {comment.user.username}"},status=status.HTTP_200_OK)
+            else:
+                return Response({"details":"You do not have permission to perform this action."},status=status.HTTP_403_FORBIDDEN)
+                
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)

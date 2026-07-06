@@ -10,5 +10,6 @@ urlpatterns = [
     path('register/',views.RegisterView.as_view()),
     path('logout/',views.LogoutView.as_view()),
     path('login/',views.LoginView.as_view()),
-    path('comments/',views.CommentListView.as_view())
+    path('comments/',views.CommentListView.as_view()),
+    path('comment/<int:id>/',views.CommentUpdateDeleteView.as_view())
 ]
